@@ -1,3 +1,4 @@
+import argparse
 import os
 import sys
 import subprocess
@@ -173,7 +174,7 @@ class WifiToolkitLite:
         self._print_header()
         print(f"{YELLOW}[*] Initializing Geolocation Attack (Seeker)...{NC}")
 
-        seeker_script = os.path.join(os.getcwd(), 'seeker', 'seeker.py')
+        seeker_script = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'seeker', 'seeker.py')
         if not os.path.exists(seeker_script):
             print(f"{RED}[!] Seeker script not found at: {seeker_script}{NC}")
             print(f"{YELLOW}[*] Please make sure the 'seeker' directory is in the project root.{NC}")
@@ -183,9 +184,6 @@ class WifiToolkitLite:
         ngrok_proc = None
         try:
             print(f"{YELLOW}[*] Starting ngrok tunnel for port 8080...{NC}")
-            self._run_command(['pkill', '-f', 'ngrok'], quiet=True)
-            time.sleep(1)
-            
             ngrok_cmd = ['ngrok', 'http', '8080', '--log=stdout']
             ngrok_proc = subprocess.Popen(ngrok_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             self.active_processes.append(ngrok_proc)
@@ -222,7 +220,7 @@ class WifiToolkitLite:
             except ImportError:
                 pass
 
-            seeker_dir = os.path.join(os.getcwd(), 'seeker')
+            seeker_dir = os.path.dirname(seeker_script)
             subprocess.run(['python3', seeker_script], cwd=seeker_dir)
 
         except KeyboardInterrupt:
@@ -235,7 +233,6 @@ class WifiToolkitLite:
                 ngrok_proc.terminate()
                 if ngrok_proc in self.active_processes:
                     self.active_processes.remove(ngrok_proc)
-            self._run_command(['pkill', '-f', 'ngrok'], quiet=True)
             print(f"{GREEN}[✔] Seeker attack session finished.{NC}")
             print(f"{GREEN}Press any key to return to the main menu...{NC}")
             getch()
@@ -292,7 +289,10 @@ class WifiToolkitLite:
             print(f"└{'─' * 58}┘\n") # Bottom border
 
             print(f"{YELLOW}Enter your choice [1-15] and press Enter:{NC} ", end='')
-            choice = input().strip()
+            try:
+                choice = input().strip()
+            except EOFError:
+                break
 
             if choice in ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']:
                 self._show_download_prompt()
@@ -323,12 +323,53 @@ class WifiToolkitLite:
                     proc.kill()
         print(f"{GREEN}[✔] Cleanup complete.{NC}")
 
-def main():
-    """Main function to run the toolkit."""
-    if os.geteuid() != 0:
-        print(f"{RED}This script must be run as root. Please use 'sudo'.{NC}")
-        sys.exit(1)
-        
+MENU_ACTIONS = {
+    **{str(i): "full" for i in range(1, 11)},
+    "11": "seeker", "12": "ddos", "13": "full", "14": "full",
+    "15": "exit",
+}
+
+
+def menu_action(choice):
+    """Map a menu choice to an action name. Pure, unit-tested."""
+    return MENU_ACTIONS.get(str(choice).strip(), "invalid")
+
+
+def check_environment():
+    """Report root/adapter/tool readiness without changing anything."""
+    checks = {
+        "root": hasattr(os, "geteuid") and os.geteuid() == 0,
+        "linux": sys.platform.startswith("linux"),
+    }
+    for tool in ("airmon-ng", "airodump-ng", "mdk4", "hostapd",
+                 "dnsmasq", "sqlmap", "nmap", "php", "ssh", "ngrok"):
+        checks[tool] = bool(shutil.which(tool))
+    checks["wireless_interfaces"] = (
+        sorted(os.listdir("/sys/class/net")) if os.path.isdir("/sys/class/net") else [])
+    return checks
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="RATA Lite - authorized lab use only")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="print menu actions and exit (no root, no traffic)")
+    parser.add_argument("--check", action="store_true",
+                        help="check root/tools/interfaces and exit")
+    args = parser.parse_args(argv)
+    if args.dry_run:
+        for choice in sorted(MENU_ACTIONS, key=int):
+            print(f"[{choice}] {MENU_ACTIONS[choice]}")
+        print("Dry-run only: no interface changed, no traffic sent.")
+        return 0
+    if args.check:
+        for name, value in check_environment().items():
+            print(f"{name}: {value}")
+        return 0
+    if not hasattr(os, "geteuid") or os.geteuid() != 0:
+        print(f"{RED}Active modules must be run as root. "
+              f"Use --dry-run or --check without root.{NC}")
+        return 1
     toolkit = WifiToolkitLite()
     try:
         toolkit.show_main_menu()
@@ -336,13 +377,8 @@ def main():
         print(f"\n\n{YELLOW}Operation cancelled by user. Exiting...{NC}")
     finally:
         toolkit.cleanup()
-        try:
-            import termios
-            fd = sys.stdin.fileno()
-            termios.tcsetattr(fd, termios.TCSADRAIN, termios.tcgetattr(fd))
-        except (ImportError, termios.error):
-            pass
+    return 0
+
 
 if __name__ == "__main__":
-    main()
-    
+    sys.exit(main())
