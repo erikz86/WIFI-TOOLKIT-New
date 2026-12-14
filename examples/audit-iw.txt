@@ -1,0 +1,11 @@
+BSS aa:bb:cc:dd:ee:01(on wlan1)
+	freq: 2447
+	signal: -36.00 dBm
+	capability: ESS Privacy ShortPreamble (0x0431)
+	SSID: RumahSaya
+	RSN:	 * Version: 1
+		 * Group cipher: CCMP
+		 * Pairwise ciphers: CCMP
+		 * Authentication suites: PSK
+	WPS:	 * Version: 1.0
+	DS Parameter set: channel 8

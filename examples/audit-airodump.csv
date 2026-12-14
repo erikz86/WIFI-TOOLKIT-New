@@ -1,0 +1,7 @@
+BSSID, First time seen, Last time seen, channel, Speed, Privacy, Cipher, Authentication, Power, # beacons, # IV, LAN IP, ID-length, ESSID, Key
+AA:BB:CC:DD:EE:01, 2026-12-14 21:00:00, 2026-12-14 21:01:00, 8, 130, WPA WPA2, TKIP CCMP, PSK, -36, 100, 0, 0.0.0.0, 10, RumahSaya,
+AA:BB:CC:DD:EE:02, 2026-12-14 21:00:00, 2026-12-14 21:01:00, 6, 130, WPA2, CCMP, PSK, -50, 100, 0, 0.0.0.0, 10, RumahSaya,
+AA:BB:CC:DD:EE:03, 2026-12-14 21:00:00, 2026-12-14 21:01:00, 1, 54, WEP, WEP, , -70, 50, 10, 0.0.0.0, 7, LamaBanget,
+
+Station MAC, First time seen, Last time seen, Power, # packets, BSSID, Probed ESSIDs
+11:22:33:44:55:66, 2026-12-14 21:00:00, 2026-12-14 21:01:00, -40, 10, AA:BB:CC:DD:EE:01, RumahSaya

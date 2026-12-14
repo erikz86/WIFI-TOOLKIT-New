@@ -356,7 +356,20 @@ def main(argv=None):
                         help="print menu actions and exit (no root, no traffic)")
     parser.add_argument("--check", action="store_true",
                         help="check root/tools/interfaces and exit")
+    parser.add_argument("--audit", metavar="FILE",
+                        help="passive defensive audit of a saved scan "
+                             "(airodump CSV or iw scan text); no traffic")
+    parser.add_argument("--ssid", metavar="SSID",
+                        help="your own SSID, checked present in --audit scan")
     args = parser.parse_args(argv)
+    if args.audit:
+        import wifi_audit
+        try:
+            print(wifi_audit.audit_file(args.audit, own_ssid=args.ssid))
+        except OSError as e:
+            print(f"{RED}Audit gagal membaca file: {e}{NC}")
+            return 1
+        return 0
     if args.dry_run:
         for choice in sorted(MENU_ACTIONS, key=int):
             print(f"[{choice}] {MENU_ACTIONS[choice]}")

@@ -127,6 +127,32 @@ It is recommended to run the compiled version to access all features. The Python
         ```
     *   Note: the Web/Server DDoS menu is disabled in this repo because Garuda-DOS-Toolkit is not bundled.
 
+3.  **Audit defensif pasif (jaringan sendiri / izin tertulis):**
+    Mode ini hanya membaca file hasil scan beacon, tanpa transmisi,
+    deauth, handshake capture, atau koneksi ke jaringan mana pun. Laporan
+    menandai WEP/terbuka, WPA lama, TKIP, WPS aktif, channel 2.4GHz padat,
+    dan SSID sama dari BSSID berbeda (dugaan evil twin, wajib verifikasi
+    karena mesh/repeater sah juga begitu), lengkap dengan perbaikan:
+    WPA2-PSK + AES, WPS mati, password acak >=16 karakter.
+
+    ```bash
+    # Contoh bawaan, tanpa root/hardware:
+    python3 main/rata_lite.py --audit examples/audit-airodump.csv --ssid RumahSaya
+    python3 main/rata_lite.py --audit examples/audit-iw.txt
+    ```
+
+    Di Kali Linux native dengan adapter USB monitor-mode (mis. MT7601U,
+    VID 148F PID 7601; kernel baru) dekat router Anda sendiri:
+    ```bash
+    sudo iw dev wlan1 scan > scan-rumah.txt   # ganti wlan1 = adapter USB
+    python3 main/rata_lite.py --audit scan-rumah.txt --ssid SSID_ANDA
+    # atau dari airodump-ng CSV yang Anda simpan sendiri:
+    python3 main/rata_lite.py --audit scan-01.csv --ssid SSID_ANDA
+    ```
+    Adapter bawaan laptop biarkan tetap konek internet; adapter USB yang
+    dipakai scan. Jangan audit jaringan orang lain tanpa izin tertulis
+    pemiliknya.
+
 ## Termux Support
 Support for the Termux environment on Android is currently under development. A version compiled specifically for ARM architectures will be made available in a future release. Stay tuned!
 
