@@ -98,13 +98,13 @@ sudo apt install aircrack-ng mdk4 macchanger iw hostapd dnsmasq iproute2 iptable
 ## Platform Support
 This tool is designed for and tested on **Linux-based operating systems** due to its heavy reliance on Linux-specific networking utilities (e.g., `airmon-ng`, `iptables`, `tc`).
 
-For Windows users, it is recommended to run `wifiRATA` within a **Windows Subsystem for Linux (WSL)** environment to ensure all functionalities work as intended.
+WSL generally **cannot** put a Wi-Fi adapter into monitor mode, so wireless features will not work there. Use native Linux with a monitor-mode + packet-injection capable adapter, in a lab you own or are explicitly authorized to test.
 
 ## Usage
 It is recommended to run the compiled version to access all features. The Python script is a "lite" version with limited functionality.
 
-1.  **Full Version (Recommended):**
-    *   Download the `wifiRATA` executable from the [Releases page](https://github.com/jimbon25/WIFI-TOOLKIT/releases/latest).
+1.  **Full Version (upstream binary, closed source):**
+    *   The core Wi-Fi modules are not in this repository; they ship as the closed-source `wifiRATA` binary from the [upstream Releases page](https://github.com/jimbon25/WIFI-TOOLKIT/releases/latest). This fork has no releases of its own. Audit any binary before running it as root.
     *   Make the file executable:
         ```bash
         chmod +x wifiRATA
@@ -114,12 +114,18 @@ It is recommended to run the compiled version to access all features. The Python
         sudo ./wifiRATA
         ```
 
-2.  **Lite Version (Seeker Only):**
-    *   Clone the repository or download the source code.
-    *   Run the `rata_lite.py` script with root privileges:
+2.  **Lite Version (open source in this repo):**
+    *   Safe checks, no root and no traffic:
+        ```bash
+        python3 main/rata_lite.py --dry-run
+        python3 main/rata_lite.py --check
+        python3 -m unittest discover -s tests
+        ```
+    *   Active menu (root, authorized lab only):
         ```bash
         sudo python3 main/rata_lite.py
         ```
+    *   Note: the Web/Server DDoS menu is disabled in this repo because Garuda-DOS-Toolkit is not bundled.
 
 ## Termux Support
 Support for the Termux environment on Android is currently under development. A version compiled specifically for ARM architectures will be made available in a future release. Stay tuned!
